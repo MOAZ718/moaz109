@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>إرسال رسالة إلى بوت تيليجرام</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>أرسل رسالة إلى بوت تيليجرام</h1>
+    <p class="note">أدخل chat id أو @username ثم الرسالة واضغط إرسال. لا تضع توكن البوت في ملفات الواجهة.</p>
+
+    <form id="sendForm">
+      <label>Chat ID أو @username
+        <input id="chatId" type="text" placeholder="مثال: 123456789 أو @username" required>
+      </label>
+
+      <label>نص الرسالة
+        <textarea id="message" rows="5" placeholder="اكتب رسالتك هنا..." required></textarea>
+      </label>
+
+      <button type="submit" id="sendBtn">إرسال</button>
+    </form>
+
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+  <script>
+    // اذا كنت تريد استدعاء سيرفر مستضاف على دومين مختلف
+    // عيّن API_BASE إلى عنوان الخادم مثل: "https://my-app.onrender.com"
+    const API_BASE = '';
+
+    const form = document.getElementById('sendForm');
+    const result = document.getElementById('result');
+    const sendBtn = document.getElementById('sendBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      result.textContent = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'جاري الإرسال...';
+
+      const chat_id = document.getElementById('chatId').value.trim();
+      const text = document.getElementById('message').value.trim();
+
+      try {
+        const resp = await fetch((API_BASE || '') + '/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id, text })
+        });
+
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          result.style.color = 'green';
+          result.textContent = 'تم الإرسال ✅';
+        } else {
+          result.style.color = '#b02a37';
+          result.textContent = 'فشل الإرسال: ' + (data.description || JSON.stringify(data));
+        }
+      } catch (err) {
+        result.style.color = '#b02a37';
+        result.textContent = 'خطأ في الاتصال بالخادم: ' + err.message;
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'إرسال';
+      }
+    });
+  </script>
+</body>
+</html>
